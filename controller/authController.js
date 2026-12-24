@@ -164,3 +164,5 @@ async function logout(req, res, next) {
         return next(error);
     }
 }
+
+module.exports = { register, login, refresh, logout };
