@@ -33,3 +33,21 @@ async function getMessages(req, res, next) {
             where.message_text = { [Op.like]: `%${q}%` };
             where.is_deleted = 0;
         }
+
+        const rows = await ConsultationMessage.findAll({
+            where,
+            include: [{ model: User, as: 'sender', attributes: ['id', 'inisial', 'role'] }],
+            order: [['id', 'ASC']],
+        });
+
+        const data = rows.map((m) => {
+            const json = m.toJSON();
+            if (json.is_deleted) json.message_text = 'Pesan ini telah ditarik';
+            return json;
+        });
+
+        return sendSuccess(res, 200, 'Pesan konsultasi berhasil dimuat', data);
+    } catch (error) {
+        return next(error);
+    }
+}
