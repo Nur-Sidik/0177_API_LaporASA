@@ -151,3 +151,22 @@ async function updateReport(req, res, next) {
         if (report.status !== 'submitted') {
             return sendError(res, 403, 'Aduan yang sudah diproses tidak dapat diubah');
         }
+
+        const updates = {};
+        if (typeof req.body.judul === 'string' && req.body.judul.trim()) updates.judul = req.body.judul.trim();
+        if (typeof req.body.kategori === 'string' && req.body.kategori.trim()) updates.kategori = req.body.kategori.trim();
+        if (typeof req.body.tanggal_kejadian === 'string' && req.body.tanggal_kejadian.trim()) {
+            updates.tanggal_kejadian = req.body.tanggal_kejadian.trim();
+        }
+        if (typeof req.body.lokasi_kejadian === 'string' && req.body.lokasi_kejadian.trim()) {
+            updates.lokasi_kejadian = req.body.lokasi_kejadian.trim();
+        }
+        if (typeof req.body.kronologi === 'string' && req.body.kronologi.trim()) updates.kronologi = req.body.kronologi.trim();
+        if (req.body.is_anonymous !== undefined) updates.is_anonymous = Number(Boolean(req.body.is_anonymous));
+
+        await report.update(updates);
+        return sendSuccess(res, 200, 'Aduan berhasil diperbarui', report);
+    } catch (error) {
+        return next(error);
+    }
+}
