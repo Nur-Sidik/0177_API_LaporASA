@@ -82,3 +82,27 @@ async function getEvidences(req, res, next) {
         return next(error);
     }
 }
+
+async function updateEvidence(req, res, next) {
+    try {
+        const id = Number(req.params.id);
+        if (!Number.isInteger(id) || id <= 0) return sendError(res, 400, 'ID bukti tidak valid');
+
+        const evidence = await Evidence.findByPk(id, {
+            include: [{ model: Report, as: 'report' }],
+        });
+        if (!evidence || !evidence.report) return sendError(res, 404, 'Bukti tidak ditemukan');
+        if (evidence.report.reporter_id !== req.user.id) {
+            return sendError(res, 403, 'Anda bukan pemilik bukti ini');
+        }
+        if (!['submitted', 'verified'].includes(evidence.report.status)) {
+            return sendError(res, 403, 'Bukti tidak dapat diubah pada tahap investigasi atau akhir');
+        }
+
+        const deskripsi = typeof req.body.deskripsi === 'string' ? req.body.deskripsi.trim() : evidence.deskripsi;
+        await evidence.update({ deskripsi });
+        return sendSuccess(res, 200, 'Deskripsi bukti berhasil diperbarui', evidence);
+    } catch (error) {
+        return next(error);
+    }
+}
