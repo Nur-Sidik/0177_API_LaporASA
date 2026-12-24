@@ -55,3 +55,33 @@ async function createReport(req, res, next) {
         return next(error);
     }
 }
+
+async function getReports(req, res, next) {
+    try {
+        const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+        const status = typeof req.query.status === 'string' ? req.query.status.trim().toLowerCase() : '';
+        const { page, limit, offset } = parsePagination(req.query);
+
+        const where = {};
+        if (req.user.role === 'mahasiswa') {
+            where.reporter_id = req.user.id;
+        } else {
+            where[Op.or] = [{ handler_id: null }, { handler_id: req.user.id }];
+        }
+
+        if (status) {
+            if (!VALID_STATUSES.includes(status)) {
+                return sendError(res, 400, 'Filter status tidak valid');
+            }
+            where.status = status;
+        }
+
+        if (q) {
+            const searchCond = [
+                { ticket_code: { [Op.like]: `%${q}%` } },
+                { judul: { [Op.like]: `%${q}%` } },
+                { kategori: { [Op.like]: `%${q}%` } },
+                { lokasi_kejadian: { [Op.like]: `%${q}%` } },
+            ];
+            where[Op.and] = [{ [Op.or]: searchCond }];
+        }
