@@ -34,3 +34,11 @@ async function getLogs(req, res, next) {
         return next(error);
     }
 }
+
+async function createLog(req, res, next) {
+    try {
+        const reportId = Number(req.params.id);
+        const action_taken = typeof req.body.action_taken === 'string' ? req.body.action_taken.trim() : '';
+        const notes = typeof req.body.notes === 'string' ? req.body.notes.trim() : null;
+        const next_schedule = req.body.next_schedule || null;
+        const is_draft = req.body.is_draft ? 1 : 0;
