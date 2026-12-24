@@ -48,6 +48,21 @@ async function register(req, res, next) {
       password_hash,
       role: 'mahasiswa',
     });
+
+    return sendSuccess(res, 201, 'Registrasi akun berhasil', {
+      user: {
+        id: newUser.id,
+        nim: newUser.nim,
+        nama_lengkap: newUser.nama_lengkap,
+        inisial: newUser.inisial,
+        email: newUser.email,
+        role: newUser.role,
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
     } catch (error) {
         return next(error);
     }
