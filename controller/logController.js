@@ -81,3 +81,15 @@ async function updateLog(req, res, next) {
             return sendError(res, 403, 'Anda bukan pembuat draf log ini');
         }
 
+        await log.update({
+            action_taken: req.body.action_taken?.trim() || log.action_taken,
+            notes: req.body.notes !== undefined ? req.body.notes : log.notes,
+            next_schedule: req.body.next_schedule !== undefined ? req.body.next_schedule : log.next_schedule,
+            is_draft: req.body.is_draft !== undefined ? (req.body.is_draft ? 1 : 0) : log.is_draft,
+        });
+
+        return sendSuccess(res, 200, 'Log draf berhasil diperbarui', log);
+    } catch (error) {
+        return next(error);
+    }
+}
