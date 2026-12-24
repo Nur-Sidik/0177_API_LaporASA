@@ -34,3 +34,20 @@ async function createHotline(req, res, next) {
         return next(error);
     }
 }
+
+async function updateHotline(req, res, next) {
+    try {
+        const hotline = await EmergencyHotline.findByPk(Number(req.params.id));
+        if (!hotline) return sendError(res, 404, 'Kontak darurat tidak ditemukan');
+        await hotline.update({
+            unit_name: req.body.unit_name?.trim() || hotline.unit_name,
+            kategori: req.body.kategori?.trim() || hotline.kategori,
+            phone_number: req.body.phone_number?.trim() || hotline.phone_number,
+            operational_hours: req.body.operational_hours?.trim() || hotline.operational_hours,
+            updated_by: req.user.id,
+        });
+        return sendSuccess(res, 200, 'Kontak darurat berhasil diperbarui', hotline);
+    } catch (error) {
+        return next(error);
+    }
+}
