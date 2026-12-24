@@ -20,3 +20,38 @@ function formatReportForRole(report, role) {
     }
     return json;
 }
+
+async function createReport(req, res, next) {
+    try {
+        const { judul, kategori, tanggal_kejadian, lokasi_kejadian, kronologi } = req.body;
+        const is_anonymous = req.body.is_anonymous === undefined ? 1 : Number(Boolean(req.body.is_anonymous));
+
+        const errors = {};
+        if (!judul?.trim()) errors.judul = 'Judul aduan wajib diisi';
+        if (!kategori?.trim()) errors.kategori = 'Kategori wajib diisi';
+        if (!tanggal_kejadian?.trim()) errors.tanggal_kejadian = 'Tanggal kejadian wajib diisi (YYYY-MM-DD)';
+        if (!lokasi_kejadian?.trim()) errors.lokasi_kejadian = 'Lokasi kejadian wajib diisi';
+        if (!kronologi?.trim()) errors.kronologi = 'Kronologi wajib diisi';
+
+        if (Object.keys(errors).length > 0) {
+            return sendError(res, 400, 'Data aduan tidak valid', errors);
+        }
+
+        const report = await Report.create({
+            ticket_code: generateTicketCode(),
+            reporter_id: req.user.id,
+            handler_id: null,
+            judul: judul.trim(),
+            kategori: kategori.trim(),
+            tanggal_kejadian: tanggal_kejadian.trim(),
+            lokasi_kejadian: lokasi_kejadian.trim(),
+            kronologi: kronologi.trim(),
+            is_anonymous,
+            status: 'submitted',
+        });
+
+        return sendSuccess(res, 201, 'Aduan berhasil dikirim', report);
+    } catch (error) {
+        return next(error);
+    }
+}
