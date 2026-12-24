@@ -42,3 +42,27 @@ async function createLog(req, res, next) {
         const notes = typeof req.body.notes === 'string' ? req.body.notes.trim() : null;
         const next_schedule = req.body.next_schedule || null;
         const is_draft = req.body.is_draft ? 1 : 0;
+
+        if (!Number.isInteger(reportId) || reportId <= 0) return sendError(res, 400, 'ID aduan tidak valid');
+        if (!action_taken) return sendError(res, 400, 'Ringkasan tindakan wajib diisi');
+
+        const report = await Report.findByPk(reportId);
+        if (!report) return sendError(res, 404, 'Aduan tidak ditemukan');
+        if (report.handler_id !== req.user.id) {
+            return sendError(res, 403, 'Anda bukan penangan kasus ini');
+        }
+
+        const log = await AdvocacyLog.create({
+            report_id: reportId,
+            handler_id: req.user.id,
+            action_taken,
+            notes,
+            next_schedule,
+            is_draft,
+        });
+
+        return sendSuccess(res, 201, 'Log penanganan berhasil ditambahkan', log);
+    } catch (error) {
+        return next(error);
+    }
+}
