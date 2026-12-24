@@ -15,6 +15,10 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 async function register(req, res, next) {
     try {
+    const nim = typeof req.body.nim === 'string' ? req.body.nim.trim() : '';
+    const nama_lengkap = typeof req.body.nama_lengkap === 'string' ? req.body.nama_lengkap.trim() : '';
+    const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const password = typeof req.body.password === 'string' ? req.body.password : '';
     } catch (error) {
         return next(error);
     }
