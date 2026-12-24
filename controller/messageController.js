@@ -94,3 +94,22 @@ async function sendMessage(req, res, next) {
         return next(error);
     }
 }
+
+async function markMessagesRead(req, res, next) {
+    try {
+        const reportId = Number(req.params.id);
+        if (!Number.isInteger(reportId) || reportId <= 0) return sendError(res, 400, 'ID aduan tidak valid');
+
+        const check = await verifyRoomAccess(reportId, req.user);
+        if (check.error) return sendError(res, check.status, check.error);
+
+        await ConsultationMessage.update(
+            { is_read: 1 },
+            {
+                where: {
+                    report_id: reportId,
+                    sender_id: { [Op.ne]: req.user.id },
+                    is_read: 0,
+                },
+            }
+        );
