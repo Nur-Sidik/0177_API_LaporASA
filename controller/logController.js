@@ -13,3 +13,24 @@ async function getLogs(req, res, next) {
         if (req.user.role === 'mahasiswa' && report.reporter_id !== req.user.id) {
             return sendError(res, 403, 'Akses linimasa ditolak');
         }
+
+        const where = { report_id: reportId };
+        if (req.user.role === 'mahasiswa') where.is_draft = 0;
+        if (q) {
+            where[Op.or] = [
+                { action_taken: { [Op.like]: `%${q}%` } },
+                { notes: { [Op.like]: `%${q}%` } },
+            ];
+        }
+
+        const rows = await AdvocacyLog.findAll({
+            where,
+            include: [{ model: User, as: 'handler', attributes: ['id', 'inisial', 'nama_lengkap'] }],
+            order: [['created_at', 'DESC']],
+        });
+
+        return sendSuccess(res, 200, 'Linimasa berhasil dimuat', rows);
+    } catch (error) {
+        return next(error);
+    }
+}
