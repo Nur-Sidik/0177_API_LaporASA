@@ -10,3 +10,5 @@ const {
 } = require('../utils/jwt');
 const { generateInisial } = require('../utils/masking');
 const { sendSuccess, sendError } = require('../utils/response');
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
