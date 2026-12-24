@@ -77,6 +77,31 @@ async function login(req, res, next) {
         if (!user || !(await bcrypt.compare(password, user.password_hash))) {
             return sendError(res, 401, 'Email atau password salah');
         }
+
+        const access_token = generateAccessToken(user);
+        const refresh_token = generateRefreshToken(user);
+
+        await RefreshToken.create({
+            user_id: user.id,
+            token_hash: hashToken(refresh_token),
+            expires_at: getRefreshTokenExpiryDate(),
+            revoked: 0,
+        });
+
+        return sendSuccess(res, 200, 'Login berhasil', {
+            access_token,
+            refresh_token,
+            token_type: 'Bearer',
+            expires_in: 900,
+            user: {
+                id: user.id,
+                nim: user.nim,
+                nama_lengkap: user.nama_lengkap,
+                inisial: user.inisial,
+                email: user.email,
+                role: user.role,
+            },
+        });
     } catch (error) {
         return next(error);
     }
