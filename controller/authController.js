@@ -63,6 +63,20 @@ async function register(req, res, next) {
     return next(error);
   }
 }
+
+async function login(req, res, next) {
+    try {
+        const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+        const password = typeof req.body.password === 'string' ? req.body.password : '';
+
+        if (!email || !password) {
+            return sendError(res, 400, 'Email dan password wajib diisi');
+        }
+
+        const user = await User.findOne({ where: { email } });
+        if (!user || !(await bcrypt.compare(password, user.password_hash))) {
+            return sendError(res, 401, 'Email atau password salah');
+        }
     } catch (error) {
         return next(error);
     }
