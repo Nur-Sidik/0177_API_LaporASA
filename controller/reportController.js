@@ -264,3 +264,26 @@ async function updateReportStatus(req, res, next) {
         return next(error);
     }
 }
+
+async function deleteReport(req, res, next) {
+    try {
+        const id = Number(req.params.id);
+        if (!Number.isInteger(id) || id <= 0) return sendError(res, 400, 'ID aduan tidak valid');
+
+        const report = await Report.findByPk(id);
+        if (!report) return sendError(res, 404, 'Aduan tidak ditemukan');
+
+        if (req.user.role !== 'mahasiswa' || report.reporter_id !== req.user.id || report.status !== 'submitted') {
+            return sendError(
+                res,
+                403,
+                'Hanya pelapor pemilik aduan berstatus submitted yang dapat membatalkan aduan'
+            );
+        }
+
+        await report.destroy();
+        return sendSuccess(res, 200, 'Aduan berhasil dibatalkan');
+    } catch (error) {
+        return next(error);
+    }
+}
