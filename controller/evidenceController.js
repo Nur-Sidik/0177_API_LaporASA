@@ -16,3 +16,23 @@ async function uploadEvidenceItem(req, res, next) {
         if (!req.file) {
             return sendError(res, 400, 'Berkas bukti (JPG, PNG, atau PDF) wajib diunggah');
         }
+
+        const report = await Report.findByPk(report_id);
+        if (!report) {
+            deleteFileIfExists(uploadedPath);
+            return sendError(res, 404, 'Aduan tidak ditemukan');
+        }
+        if (report.reporter_id !== req.user.id) {
+            deleteFileIfExists(uploadedPath);
+            return sendError(res, 403, 'Anda hanya dapat mengunggah bukti pada aduan milik sendiri');
+        }
+
+        const file_type = req.file.mimetype === 'application/pdf' ? 'document' : 'image';
+
+        const evidence = await Evidence.create({
+            report_id,
+            file_name: req.file.originalname.slice(0, 150),
+            file_path: uploadedPath,
+            file_type,
+            deskripsi,
+        });
