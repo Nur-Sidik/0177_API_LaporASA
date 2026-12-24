@@ -71,3 +71,20 @@ async function sendMessage(req, res, next) {
             is_read: 0,
             is_deleted: 0,
         });
+
+        if (req.user.role === 'mahasiswa' && check.report.handler_id === null) {
+            const autoReplyExists = await ConsultationMessage.findOne({
+                where: { report_id: reportId, is_auto_reply: 1 },
+            });
+            if (!autoReplyExists) {
+                await ConsultationMessage.create({
+                    report_id: reportId,
+                    sender_id: null,
+                    is_auto_reply: 1,
+                    message_text:
+                        'Pesan Anda telah tersimpan aman. Saat ini laporan belum diklaim oleh staf advokasi. Jika kondisi mendesak, silakan hubungi menu Kontak Darurat 24 Jam.',
+                    is_read: 0,
+                    is_deleted: 0,
+                });
+            }
+        }
