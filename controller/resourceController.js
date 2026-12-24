@@ -94,3 +94,18 @@ async function createArticle(req, res, next) {
         return next(error);
     }
 }
+
+async function updateArticle(req, res, next) {
+    try {
+        const article = await EducationArticle.findByPk(Number(req.params.id));
+        if (!article) return sendError(res, 404, 'Artikel edukasi tidak ditemukan');
+        await article.update({
+            judul: req.body.judul?.trim() || article.judul,
+            kategori: req.body.kategori?.trim() || article.kategori,
+            konten: req.body.konten?.trim() || article.konten,
+        });
+        return sendSuccess(res, 200, 'Artikel edukasi berhasil diperbarui', article);
+    } catch (error) {
+        return next(error);
+    }
+}
