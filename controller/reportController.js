@@ -109,3 +109,31 @@ async function getReports(req, res, next) {
         return next(error);
     }
 }
+
+async function getReportById(req, res, next) {
+    try {
+        const id = Number(req.params.id);
+        if (!Number.isInteger(id) || id <= 0) return sendError(res, 400, 'ID aduan tidak valid');
+
+        const report = await Report.findByPk(id, {
+            include: [
+                { model: User, as: 'reporter', attributes: ['id', 'nama_lengkap', 'inisial'] },
+                { model: User, as: 'handler', attributes: ['id', 'nama_lengkap', 'inisial'] },
+                { model: Evidence, as: 'evidences' },
+            ],
+        });
+
+        if (!report) return sendError(res, 404, 'Aduan tidak ditemukan');
+
+        if (req.user.role === 'mahasiswa' && report.reporter_id !== req.user.id) {
+            return sendError(res, 403, 'Anda tidak memiliki akses ke aduan ini');
+        }
+        if (req.user.role === 'satgas_bem' && report.handler_id !== null && report.handler_id !== req.user.id) {
+            return sendError(res, 403, 'Kasus ini sedang ditangani staf advokasi lain');
+        }
+
+        return sendSuccess(res, 200, 'Detail aduan berhasil dimuat', formatReportForRole(report, req.user.role));
+    } catch (error) {
+        return next(error);
+    }
+}
