@@ -88,3 +88,9 @@ async function sendMessage(req, res, next) {
                 });
             }
         }
+
+        return sendSuccess(res, 201, 'Pesan berhasil dikirim', msg);
+    } catch (error) {
+        return next(error);
+    }
+}
