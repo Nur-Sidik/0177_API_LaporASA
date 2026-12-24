@@ -109,3 +109,14 @@ async function updateArticle(req, res, next) {
         return next(error);
     }
 }
+
+async function deleteArticle(req, res, next) {
+    try {
+        const article = await EducationArticle.findByPk(Number(req.params.id));
+        if (!article) return sendError(res, 404, 'Artikel edukasi tidak ditemukan');
+        await article.destroy();
+        return sendSuccess(res, 200, 'Artikel edukasi berhasil dihapus');
+    } catch (error) {
+        return next(error);
+    }
+}
