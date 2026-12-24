@@ -36,6 +36,18 @@ async function register(req, res, next) {
     if (existing) {
       return sendError(res, 409, 'Email atau NIM sudah terdaftar');
     }
+
+    const password_hash = await bcrypt.hash(password, 10);
+    const inisial = generateInisial(nama_lengkap);
+
+    const newUser = await User.create({
+      nim,
+      nama_lengkap,
+      inisial,
+      email,
+      password_hash,
+      role: 'mahasiswa',
+    });
     } catch (error) {
         return next(error);
     }
