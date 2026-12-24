@@ -170,3 +170,23 @@ async function updateReport(req, res, next) {
         return next(error);
     }
 }
+
+async function claimReport(req, res, next) {
+    try {
+        const id = Number(req.params.id);
+        if (!Number.isInteger(id) || id <= 0) return sendError(res, 400, 'ID aduan tidak valid');
+
+        const claimed = await sequelize.transaction(async (t) => {
+            const report = await Report.findByPk(id, { transaction: t, lock: t.LOCK.UPDATE });
+            if (!report) {
+                const err = new Error('Aduan tidak ditemukan');
+                err.statusCode = 404;
+                throw err;
+            }
+            if (report.handler_id !== null) {
+                const err = new Error('Kasus sudah diklaim oleh staf advokasi lain');
+                err.statusCode = 409;
+                throw err;
+            }
+
+            await report.update({ handler_id: req.user.id, status: 'verified' }, { transaction: t });
