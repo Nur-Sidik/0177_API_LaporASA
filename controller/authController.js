@@ -12,3 +12,10 @@ const { generateInisial } = require('../utils/masking');
 const { sendSuccess, sendError } = require('../utils/response');
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+async function register(req, res, next) {
+    try {
+    } catch (error) {
+        return next(error);
+    }
+}
