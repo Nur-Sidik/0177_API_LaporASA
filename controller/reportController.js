@@ -210,3 +210,57 @@ async function claimReport(req, res, next) {
         return next(error);
     }
 }
+
+async function updateReportStatus(req, res, next) {
+    try {
+        const id = Number(req.params.id);
+        const targetStatus = typeof req.body.status === 'string' ? req.body.status.trim().toLowerCase() : '';
+        const notes = typeof req.body.notes === 'string' ? req.body.notes.trim() : '';
+
+        if (!Number.isInteger(id) || id <= 0) return sendError(res, 400, 'ID aduan tidak valid');
+        if (!['in_investigation', 'resolved', 'escalated'].includes(targetStatus)) {
+            return sendError(res, 400, 'Status harus in_investigation, resolved, atau escalated');
+        }
+        if (!notes) {
+            return sendError(res, 400, 'Alasan/catatan perubahan status wajib diisi');
+        }
+
+        const updated = await sequelize.transaction(async (t) => {
+            const report = await Report.findByPk(id, { transaction: t, lock: t.LOCK.UPDATE });
+            if (!report) {
+                const err = new Error('Aduan tidak ditemukan');
+                err.statusCode = 404;
+                throw err;
+            }
+            if (report.handler_id !== req.user.id) {
+                const err = new Error('Anda bukan staf penangan kasus ini');
+                err.statusCode = 403;
+                throw err;
+            }
+            if (STATUS_ORDER[targetStatus] < STATUS_ORDER[report.status]) {
+                const err = new Error('Status penanganan tidak dapat dimundurkan');
+                err.statusCode = 409;
+                throw err;
+            }
+
+            await report.update({ status: targetStatus }, { transaction: t });
+
+            await AdvocacyLog.create(
+                {
+                    report_id: report.id,
+                    handler_id: req.user.id,
+                    action_taken: `Perubahan status ke ${targetStatus.toUpperCase()}`,
+                    notes,
+                    is_draft: 0,
+                },
+                { transaction: t }
+            );
+
+            return report;
+        });
+
+        return sendSuccess(res, 200, 'Status aduan berhasil diperbarui', updated);
+    } catch (error) {
+        return next(error);
+    }
+}
