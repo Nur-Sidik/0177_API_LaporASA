@@ -12,3 +12,11 @@ const STATUS_ORDER = {
     resolved: 3,
     escalated: 3,
 };
+
+function formatReportForRole(report, role) {
+    const json = report.toJSON();
+    if (role === 'satgas_bem' && json.reporter) {
+        json.reporter = maskReporter(json.reporter, Boolean(json.is_anonymous));
+    }
+    return json;
+}
