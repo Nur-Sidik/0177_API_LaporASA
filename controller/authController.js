@@ -146,3 +146,9 @@ async function refresh(req, res, next) {
             access_token: generateAccessToken(user),
             token_type: 'Bearer',
             expires_in: 900,
+        });
+    } catch (error) {
+        return next(error);
+    }
+}
+
