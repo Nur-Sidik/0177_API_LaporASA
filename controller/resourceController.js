@@ -76,3 +76,21 @@ async function getArticles(req, res, next) {
         return next(error);
     }
 }
+
+async function createArticle(req, res, next) {
+    try {
+        const { judul, kategori, konten } = req.body;
+        if (!judul?.trim() || !kategori?.trim() || !konten?.trim()) {
+            return sendError(res, 400, 'Judul, kategori, dan konten artikel wajib diisi');
+        }
+        const created = await EducationArticle.create({
+            judul: judul.trim(),
+            kategori: kategori.trim(),
+            konten: konten.trim(),
+            author_id: req.user.id,
+        });
+        return sendSuccess(res, 201, 'Artikel edukasi berhasil ditambahkan', created);
+    } catch (error) {
+        return next(error);
+    }
+}
