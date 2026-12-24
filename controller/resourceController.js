@@ -51,3 +51,14 @@ async function updateHotline(req, res, next) {
         return next(error);
     }
 }
+
+async function deleteHotline(req, res, next) {
+    try {
+        const hotline = await EmergencyHotline.findByPk(Number(req.params.id));
+        if (!hotline) return sendError(res, 404, 'Kontak darurat tidak ditemukan');
+        await hotline.destroy();
+        return sendSuccess(res, 200, 'Kontak darurat berhasil dihapus');
+    } catch (error) {
+        return next(error);
+    }
+}
