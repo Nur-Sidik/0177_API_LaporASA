@@ -106,3 +106,21 @@ async function login(req, res, next) {
         return next(error);
     }
 }
+
+async function refresh(req, res, next) {
+    try {
+        const refresh_token = typeof req.body.refresh_token === 'string' ? req.body.refresh_token.trim() : '';
+        if (!refresh_token) {
+            return sendError(res, 401, 'Refresh token wajib disertakan');
+        }
+
+        let decoded;
+        try {
+            decoded = verifyRefreshToken(refresh_token);
+        } catch (err) {
+            return sendError(res, 401, 'Refresh token tidak sah atau telah kedaluwarsa');
+        }
+
+        if (decoded.type !== 'refresh') {
+            return sendError(res, 401, 'Tipe token tidak valid');
+        }
