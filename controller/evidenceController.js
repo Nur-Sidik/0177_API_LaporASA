@@ -122,3 +122,14 @@ async function deleteEvidence(req, res, next) {
         if (evidence.report.status !== 'submitted') {
             return sendError(res, 403, 'Bukti hanya dapat dihapus saat status aduan masih submitted');
         }
+
+        const filePath = evidence.file_path;
+        await evidence.destroy();
+        deleteFileIfExists(filePath);
+        return sendSuccess(res, 200, 'Bukti digital berhasil dihapus');
+    } catch (error) {
+        return next(error);
+    }
+}
+
+module.exports = { uploadEvidenceItem, getEvidences, updateEvidence, deleteEvidence };
