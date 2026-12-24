@@ -113,3 +113,9 @@ async function markMessagesRead(req, res, next) {
                 },
             }
         );
+
+        return sendSuccess(res, 200, 'Pesan ditandai sudah dibaca');
+    } catch (error) {
+        return next(error);
+    }
+}
