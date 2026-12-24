@@ -124,3 +124,25 @@ async function refresh(req, res, next) {
         if (decoded.type !== 'refresh') {
             return sendError(res, 401, 'Tipe token tidak valid');
         }
+
+        const stored = await RefreshToken.findOne({
+            where: {
+                user_id: Number(decoded.sub),
+                token_hash: hashToken(refresh_token),
+                revoked: 0,
+            },
+        });
+
+        if (!stored || new Date(stored.expires_at) <= new Date()) {
+            return sendError(res, 401, 'Sesi berakhir, silakan login kembali');
+        }
+
+        const user = await User.findByPk(Number(decoded.sub));
+        if (!user) {
+            return sendError(res, 401, 'Akun pengguna tidak ditemukan');
+        }
+
+        return sendSuccess(res, 200, 'Access token berhasil diperbarui', {
+            access_token: generateAccessToken(user),
+            token_type: 'Bearer',
+            expires_in: 900,
