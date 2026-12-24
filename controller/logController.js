@@ -66,3 +66,18 @@ async function createLog(req, res, next) {
         return next(error);
     }
 }
+
+async function updateLog(req, res, next) {
+    try {
+        const id = Number(req.params.id);
+        if (!Number.isInteger(id) || id <= 0) return sendError(res, 400, 'ID log tidak valid');
+
+        const log = await AdvocacyLog.findByPk(id);
+        if (!log) return sendError(res, 404, 'Log tidak ditemukan');
+        if (log.is_draft === 0) {
+            return sendError(res, 403, 'Log resmi bersifat permanen dan tidak dapat diubah');
+        }
+        if (log.handler_id !== req.user.id) {
+            return sendError(res, 403, 'Anda bukan pembuat draf log ini');
+        }
+
