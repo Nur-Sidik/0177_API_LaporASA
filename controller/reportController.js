@@ -190,3 +190,23 @@ async function claimReport(req, res, next) {
             }
 
             await report.update({ handler_id: req.user.id, status: 'verified' }, { transaction: t });
+
+            await AdvocacyLog.create(
+                {
+                    report_id: report.id,
+                    handler_id: req.user.id,
+                    action_taken: 'Klaim Kasus & Verifikasi Awal',
+                    notes: 'Kasus diklaim dari antrean dan status diubah menjadi VERIFIED.',
+                    is_draft: 0,
+                },
+                { transaction: t }
+            );
+
+            return report;
+        });
+
+        return sendSuccess(res, 200, 'Kasus berhasil diklaim', claimed);
+    } catch (error) {
+        return next(error);
+    }
+}
