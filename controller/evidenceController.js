@@ -36,3 +36,10 @@ async function uploadEvidenceItem(req, res, next) {
             file_type,
             deskripsi,
         });
+
+        return sendSuccess(res, 201, 'Bukti digital berhasil diunggah', evidence);
+    } catch (error) {
+        deleteFileIfExists(uploadedPath);
+        return next(error);
+    }
+}
