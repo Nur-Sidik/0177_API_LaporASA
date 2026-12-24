@@ -62,3 +62,17 @@ async function deleteHotline(req, res, next) {
         return next(error);
     }
 }
+
+// --- ARTICLES ---
+async function getArticles(req, res, next) {
+    try {
+        const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+        const where = q
+            ? { [Op.or]: [{ judul: { [Op.like]: `%${q}%` } }, { kategori: { [Op.like]: `%${q}%` } }, { konten: { [Op.like]: `%${q}%` } }] }
+            : {};
+        const rows = await EducationArticle.findAll({ where, order: [['created_at', 'DESC']] });
+        return sendSuccess(res, 200, 'Daftar artikel edukasi berhasil dimuat', rows);
+    } catch (error) {
+        return next(error);
+    }
+}
