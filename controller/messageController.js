@@ -119,3 +119,23 @@ async function markMessagesRead(req, res, next) {
         return next(error);
     }
 }
+
+async function deleteMessage(req, res, next) {
+    try {
+        const id = Number(req.params.id);
+        if (!Number.isInteger(id) || id <= 0) return sendError(res, 400, 'ID pesan tidak valid');
+
+        const msg = await ConsultationMessage.findByPk(id);
+        if (!msg) return sendError(res, 404, 'Pesan tidak ditemukan');
+        if (msg.sender_id !== req.user.id) {
+            return sendError(res, 403, 'Anda hanya dapat menarik pesan milik sendiri');
+        }
+
+        await msg.update({ is_deleted: 1 });
+        return sendSuccess(res, 200, 'Pesan berhasil ditarik');
+    } catch (error) {
+        return next(error);
+    }
+}
+
+module.exports = { getMessages, sendMessage, markMessagesRead, deleteMessage };
