@@ -67,3 +67,18 @@ async function getEvidences(req, res, next) {
             });
             where.report_id = { [Op.in]: myReports.map((r) => r.id) };
         }
+
+        if (q) {
+            where[Op.or] = [
+                { deskripsi: { [Op.like]: `%${q}%` } },
+                { file_name: { [Op.like]: `%${q}%` } },
+                { file_type: { [Op.like]: `%${q}%` } },
+            ];
+        }
+
+        const rows = await Evidence.findAll({ where, order: [['uploaded_at', 'DESC']] });
+        return sendSuccess(res, 200, 'Daftar bukti berhasil dimuat', rows);
+    } catch (error) {
+        return next(error);
+    }
+}
