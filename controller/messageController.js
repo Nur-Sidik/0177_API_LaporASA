@@ -51,3 +51,23 @@ async function getMessages(req, res, next) {
         return next(error);
     }
 }
+
+async function sendMessage(req, res, next) {
+    try {
+        const reportId = Number(req.params.id);
+        const message_text = typeof req.body.message_text === 'string' ? req.body.message_text.trim() : '';
+
+        if (!Number.isInteger(reportId) || reportId <= 0) return sendError(res, 400, 'ID aduan tidak valid');
+        if (!message_text) return sendError(res, 400, 'Isi pesan tidak boleh kosong');
+
+        const check = await verifyRoomAccess(reportId, req.user);
+        if (check.error) return sendError(res, check.status, check.error);
+
+        const msg = await ConsultationMessage.create({
+            report_id: reportId,
+            sender_id: req.user.id,
+            is_auto_reply: 0,
+            message_text,
+            is_read: 0,
+            is_deleted: 0,
+        });
