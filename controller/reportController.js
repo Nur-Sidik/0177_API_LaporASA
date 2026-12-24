@@ -85,3 +85,27 @@ async function getReports(req, res, next) {
             ];
             where[Op.and] = [{ [Op.or]: searchCond }];
         }
+
+        const { count, rows } = await Report.findAndCountAll({
+            where,
+            include: [
+                { model: User, as: 'reporter', attributes: ['id', 'nama_lengkap', 'inisial'] },
+                { model: User, as: 'handler', attributes: ['id', 'nama_lengkap', 'inisial'] },
+            ],
+            order: [['created_at', 'DESC']],
+            limit,
+            offset,
+            distinct: true,
+        });
+
+        const data = rows.map((r) => formatReportForRole(r, req.user.role));
+        return sendSuccess(res, 200, 'Daftar aduan berhasil dimuat', data, {
+            page,
+            limit,
+            total_data: count,
+            total_pages: Math.ceil(count / limit) || 1,
+        });
+    } catch (error) {
+        return next(error);
+    }
+}
