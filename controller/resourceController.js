@@ -120,3 +120,14 @@ async function deleteArticle(req, res, next) {
         return next(error);
     }
 }
+
+module.exports = {
+    getHotlines,
+    createHotline,
+    updateHotline,
+    deleteHotline,
+    getArticles,
+    createArticle,
+    updateArticle,
+    deleteArticle,
+};
