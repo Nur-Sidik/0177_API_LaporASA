@@ -137,3 +137,17 @@ async function getReportById(req, res, next) {
         return next(error);
     }
 }
+
+async function updateReport(req, res, next) {
+    try {
+        const id = Number(req.params.id);
+        if (!Number.isInteger(id) || id <= 0) return sendError(res, 400, 'ID aduan tidak valid');
+
+        const report = await Report.findByPk(id);
+        if (!report) return sendError(res, 404, 'Aduan tidak ditemukan');
+        if (report.reporter_id !== req.user.id) {
+            return sendError(res, 403, 'Anda bukan pemilik aduan ini');
+        }
+        if (report.status !== 'submitted') {
+            return sendError(res, 403, 'Aduan yang sudah diproses tidak dapat diubah');
+        }
