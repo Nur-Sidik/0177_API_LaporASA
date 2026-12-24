@@ -25,6 +25,17 @@ async function register(req, res, next) {
     if (!nama_lengkap) errors.nama_lengkap = 'Nama lengkap wajib diisi';
     if (!email || !EMAIL_REGEX.test(email)) errors.email = 'Format email tidak valid';
     if (!password || password.length < 8) errors.password = 'Password minimal 8 karakter';
+
+    if (Object.keys(errors).length > 0) {
+      return sendError(res, 400, 'Data registrasi tidak valid', errors);
+    }
+
+    const existing = await User.findOne({
+      where: { [Op.or]: [{ email }, { nim }] },
+    });
+    if (existing) {
+      return sendError(res, 409, 'Email atau NIM sudah terdaftar');
+    }
     } catch (error) {
         return next(error);
     }
