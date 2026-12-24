@@ -93,3 +93,26 @@ async function updateLog(req, res, next) {
         return next(error);
     }
 }
+
+async function deleteLog(req, res, next) {
+    try {
+        const id = Number(req.params.id);
+        if (!Number.isInteger(id) || id <= 0) return sendError(res, 400, 'ID log tidak valid');
+
+        const log = await AdvocacyLog.findByPk(id);
+        if (!log) return sendError(res, 404, 'Log tidak ditemukan');
+        if (log.is_draft === 0) {
+            return sendError(res, 403, 'Log resmi bersifat append-only dan tidak dapat dihapus');
+        }
+        if (log.handler_id !== req.user.id) {
+            return sendError(res, 403, 'Anda bukan pembuat draf log ini');
+        }
+
+        await log.destroy();
+        return sendSuccess(res, 200, 'Log draf berhasil dihapus');
+    } catch (error) {
+        return next(error);
+    }
+}
+
+module.exports = { getLogs, createLog, updateLog, deleteLog };
