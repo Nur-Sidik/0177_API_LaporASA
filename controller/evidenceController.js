@@ -43,3 +43,27 @@ async function uploadEvidenceItem(req, res, next) {
         return next(error);
     }
 }
+
+async function getEvidences(req, res, next) {
+    try {
+        const report_id = req.query.report_id ? Number(req.query.report_id) : null;
+        const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+
+        const where = {};
+        if (report_id) {
+            if (!Number.isInteger(report_id) || report_id <= 0) {
+                return sendError(res, 400, 'report_id tidak valid');
+            }
+            const report = await Report.findByPk(report_id);
+            if (!report) return sendError(res, 404, 'Aduan tidak ditemukan');
+            if (req.user.role === 'mahasiswa' && report.reporter_id !== req.user.id) {
+                return sendError(res, 403, 'Akses ditolak');
+            }
+            where.report_id = report_id;
+        } else if (req.user.role === 'mahasiswa') {
+            const myReports = await Report.findAll({
+                where: { reporter_id: req.user.id },
+                attributes: ['id'],
+            });
+            where.report_id = { [Op.in]: myReports.map((r) => r.id) };
+        }
