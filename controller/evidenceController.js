@@ -106,3 +106,19 @@ async function updateEvidence(req, res, next) {
         return next(error);
     }
 }
+
+async function deleteEvidence(req, res, next) {
+    try {
+        const id = Number(req.params.id);
+        if (!Number.isInteger(id) || id <= 0) return sendError(res, 400, 'ID bukti tidak valid');
+
+        const evidence = await Evidence.findByPk(id, {
+            include: [{ model: Report, as: 'report' }],
+        });
+        if (!evidence || !evidence.report) return sendError(res, 404, 'Bukti tidak ditemukan');
+        if (evidence.report.reporter_id !== req.user.id) {
+            return sendError(res, 403, 'Anda bukan pemilik bukti ini');
+        }
+        if (evidence.report.status !== 'submitted') {
+            return sendError(res, 403, 'Bukti hanya dapat dihapus saat status aduan masih submitted');
+        }
