@@ -15,53 +15,53 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 async function register(req, res, next) {
     try {
-    const nim = typeof req.body.nim === 'string' ? req.body.nim.trim() : '';
-    const nama_lengkap = typeof req.body.nama_lengkap === 'string' ? req.body.nama_lengkap.trim() : '';
-    const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
-    const password = typeof req.body.password === 'string' ? req.body.password : '';
+        const nim = typeof req.body.nim === 'string' ? req.body.nim.trim() : '';
+        const nama_lengkap = typeof req.body.nama_lengkap === 'string' ? req.body.nama_lengkap.trim() : '';
+        const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+        const password = typeof req.body.password === 'string' ? req.body.password : '';
 
-    const errors = {};
-    if (!nim) errors.nim = 'NIM wajib diisi';
-    if (!nama_lengkap) errors.nama_lengkap = 'Nama lengkap wajib diisi';
-    if (!email || !EMAIL_REGEX.test(email)) errors.email = 'Format email tidak valid';
-    if (!password || password.length < 8) errors.password = 'Password minimal 8 karakter';
+        const errors = {};
+        if (!nim) errors.nim = 'NIM wajib diisi';
+        if (!nama_lengkap) errors.nama_lengkap = 'Nama lengkap wajib diisi';
+        if (!email || !EMAIL_REGEX.test(email)) errors.email = 'Format email tidak valid';
+        if (!password || password.length < 8) errors.password = 'Password minimal 8 karakter';
 
-    if (Object.keys(errors).length > 0) {
-      return sendError(res, 400, 'Data registrasi tidak valid', errors);
+        if (Object.keys(errors).length > 0) {
+            return sendError(res, 400, 'Data registrasi tidak valid', errors);
+        }
+
+        const existing = await User.findOne({
+            where: { [Op.or]: [{ email }, { nim }] },
+        });
+        if (existing) {
+            return sendError(res, 409, 'Email atau NIM sudah terdaftar');
+        }
+
+        const password_hash = await bcrypt.hash(password, 10);
+        const inisial = generateInisial(nama_lengkap);
+
+        const newUser = await User.create({
+            nim,
+            nama_lengkap,
+            inisial,
+            email,
+            password_hash,
+            role: 'mahasiswa',
+        });
+
+        return sendSuccess(res, 201, 'Registrasi akun berhasil', {
+            user: {
+                id: newUser.id,
+                nim: newUser.nim,
+                nama_lengkap: newUser.nama_lengkap,
+                inisial: newUser.inisial,
+                email: newUser.email,
+                role: newUser.role,
+            },
+        });
+    } catch (error) {
+        return next(error);
     }
-
-    const existing = await User.findOne({
-      where: { [Op.or]: [{ email }, { nim }] },
-    });
-    if (existing) {
-      return sendError(res, 409, 'Email atau NIM sudah terdaftar');
-    }
-
-    const password_hash = await bcrypt.hash(password, 10);
-    const inisial = generateInisial(nama_lengkap);
-
-    const newUser = await User.create({
-      nim,
-      nama_lengkap,
-      inisial,
-      email,
-      password_hash,
-      role: 'mahasiswa',
-    });
-
-    return sendSuccess(res, 201, 'Registrasi akun berhasil', {
-      user: {
-        id: newUser.id,
-        nim: newUser.nim,
-        nama_lengkap: newUser.nama_lengkap,
-        inisial: newUser.inisial,
-        email: newUser.email,
-        role: newUser.role,
-      },
-    });
-  } catch (error) {
-    return next(error);
-  }
 }
 
 async function login(req, res, next) {
