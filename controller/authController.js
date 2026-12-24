@@ -152,3 +152,15 @@ async function refresh(req, res, next) {
     }
 }
 
+async function logout(req, res, next) {
+    try {
+        const refresh_token = typeof req.body?.refresh_token === 'string' ? req.body.refresh_token.trim() : '';
+        const where = { user_id: req.user.id, revoked: 0 };
+        if (refresh_token) where.token_hash = hashToken(refresh_token);
+
+        await RefreshToken.update({ revoked: 1 }, { where });
+        return sendSuccess(res, 200, 'Logout berhasil');
+    } catch (error) {
+        return next(error);
+    }
+}
