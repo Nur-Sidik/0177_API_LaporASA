@@ -9,3 +9,7 @@ router.use(authMiddleware);
 
 router.post('/', authorizeRole('mahasiswa'), uploadEvidence, evidenceController.uploadEvidenceItem);
 router.get('/', evidenceController.getEvidences);
+router.put('/:id', authorizeRole('mahasiswa'), evidenceController.updateEvidence);
+router.delete('/:id', authorizeRole('mahasiswa'), evidenceController.deleteEvidence);
+
+module.exports = router;
