@@ -11,3 +11,11 @@ router.use(authMiddleware);
 router.post('/', authorizeRole('mahasiswa'), reportController.createReport);
 router.get('/', reportController.getReports);
 router.get('/:id', reportController.getReportById);
+router.put('/:id', authorizeRole('mahasiswa'), reportController.updateReport);
+router.patch('/:id/claim', authorizeRole('satgas_bem'), reportController.claimReport);
+router.patch('/:id/status', authorizeRole('satgas_bem'), reportController.updateReportStatus);
+router.delete('/:id', authorizeRole('mahasiswa'), reportController.deleteReport);
+
+router.get('/:id/messages', messageController.getMessages);
+router.post('/:id/messages', messageController.sendMessage);
+router.put('/:id/messages/read', messageController.markMessagesRead);
