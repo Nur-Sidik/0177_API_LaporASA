@@ -11,20 +11,54 @@ const {
 const { generateInisial } = require('../utils/masking');
 const { sendSuccess, sendError } = require('../utils/response');
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const NIM_REGEX = /^\d{11}$/;
+const NAMA_REGEX = /^[A-Za-z]+(?:(?:\.\s*|['’-]\s*|\s+)[A-Za-z]+)*\.?$/;
+const EMAIL_REGEX =
+    /^[A-Za-z0-9_%+-]+(?:\.[A-Za-z0-9_%+-]+)*@[A-Za-z0-9]+(?:-+[A-Za-z0-9]+)*(?:\.[A-Za-z0-9]+(?:-+[A-Za-z0-9]+)*)*\.[A-Za-z]{2,}$/;
 
 async function register(req, res, next) {
     try {
-        const nim = typeof req.body.nim === 'string' ? req.body.nim.trim() : '';
-        const nama_lengkap = typeof req.body.nama_lengkap === 'string' ? req.body.nama_lengkap.trim() : '';
-        const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
-        const password = typeof req.body.password === 'string' ? req.body.password : '';
+        const body = req.body || {};
+        const nim = typeof body.nim === 'string' ? body.nim.trim() : '';
+        const nama_lengkap = typeof body.nama_lengkap === 'string' ? body.nama_lengkap.trim() : '';
+        const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+        const password = typeof body.password === 'string' ? body.password : '';
 
         const errors = {};
-        if (!nim) errors.nim = 'NIM wajib diisi';
-        if (!nama_lengkap) errors.nama_lengkap = 'Nama lengkap wajib diisi';
-        if (!email || !EMAIL_REGEX.test(email)) errors.email = 'Format email tidak valid';
-        if (!password || password.length < 8) errors.password = 'Password minimal 8 karakter';
+
+        if (!nim) {
+            errors.nim = 'NIM wajib diisi';
+        } else if (!NIM_REGEX.test(nim)) {
+            errors.nim = 'NIM harus terdiri dari 11 digit angka';
+        }
+
+        const jumlahHurufNama = (nama_lengkap.match(/[A-Za-z]/g) || []).length;
+        if (!nama_lengkap) {
+            errors.nama_lengkap = 'Nama lengkap wajib diisi';
+        } else if (nama_lengkap.length > 100) {
+            errors.nama_lengkap = 'Nama lengkap maksimal 100 karakter';
+        } else if (jumlahHurufNama < 2 || !NAMA_REGEX.test(nama_lengkap)) {
+            errors.nama_lengkap =
+                'Nama lengkap hanya boleh berisi huruf, spasi, titik, apostrof, atau tanda hubung';
+        }
+
+        if (!email) {
+            errors.email = 'Email wajib diisi';
+        } else if (email.length > 120) {
+            errors.email = 'Email maksimal 120 karakter';
+        } else if (!EMAIL_REGEX.test(email)) {
+            errors.email = 'Format email tidak valid';
+        }
+
+        if (!password.trim()) {
+            errors.password = 'Password wajib diisi';
+        } else if (password.length < 8) {
+            errors.password = 'Password minimal 8 karakter';
+        } else if (Buffer.byteLength(password, 'utf8') > 72) {
+            errors.password = 'Password maksimal 72 byte';
+        } else if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+            errors.password = 'Password harus mengandung kombinasi huruf dan angka';
+        }
 
         if (Object.keys(errors).length > 0) {
             return sendError(res, 400, 'Data registrasi tidak valid', errors);
