@@ -19,3 +19,8 @@ router.delete('/:id', authorizeRole('mahasiswa'), reportController.deleteReport)
 router.get('/:id/messages', messageController.getMessages);
 router.post('/:id/messages', messageController.sendMessage);
 router.put('/:id/messages/read', messageController.markMessagesRead);
+
+router.get('/:id/logs', logController.getLogs);
+router.post('/:id/logs', authorizeRole('satgas_bem'), logController.createLog);
+
+module.exports = router;
