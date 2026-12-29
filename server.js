@@ -25,3 +25,14 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.get('/api/health', (req, res) => {
     return sendSuccess(res, 200, 'Server LaporASA API berjalan normal');
 });
+
+app.use('/api/auth', authRoutes);
+app.use('/api/reports', reportRoutes);
+app.use('/api/evidences', evidenceRoutes);
+app.use('/api/messages', messageRoutes);
+app.use('/api/logs', logRoutes);
+app.use('/api', resourceRoutes);
+
+app.use((req, res) => {
+    return sendError(res, 404, `Endpoint ${req.method} ${req.originalUrl} tidak ditemukan`);
+});
