@@ -36,3 +36,19 @@ app.use('/api', resourceRoutes);
 app.use((req, res) => {
     return sendError(res, 404, `Endpoint ${req.method} ${req.originalUrl} tidak ditemukan`);
 });
+
+app.use(errorHandler);
+
+async function startServer() {
+    try {
+        await connectDatabase();
+        app.listen(PORT, () => {
+            console.log(`[SERVER] LaporASA API aktif di http://localhost:${PORT}`);
+        });
+    } catch (error) {
+        console.error('[SERVER] Gagal memulai server:', error.message);
+        process.exit(1);
+    }
+}
+
+startServer();
